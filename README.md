@@ -152,7 +152,7 @@ Each digit uses the standard 7-segment pattern (`a`–`g`), with 5 NeoPixels per
 
 ## 🌐 Web Interface
 
-1. On your phone or laptop, connect to Wi-Fi: **`WallClock`** (password: `clockwifi`)
+1. On your phone or laptop, connect to Wi-Fi: **`WallClock`** (use the unique password configured in your local `secrets.h`)
 2. Open `http://192.168.4.1` — the config page loads immediately (captive portal redirects automatically on most phones)
 
 ### Sections
@@ -201,7 +201,7 @@ The enclosure mounts the LED strip in a 3D-printed frame designed in **Fusion 36
 2. Cut and wire the NeoPixel strip per the segment map (see `circuit diagram/circuit_image.png`)
 3. Mount the DS3231 and ESP8266 on a perfboard or custom PCB
 4. Wire the LDR voltage divider to `A0`
-5. Flash the firmware via USB (``Firmware/WallClock_code/WallClock_code.ino``)
+5. Flash the firmware via USB (`Firmware/WallClock_code/WallClock_code.ino`)
 6. Power up, join the `WallClock` hotspot, and configure via the web UI
 7. Future updates can be pushed wirelessly via the OTA page
 
