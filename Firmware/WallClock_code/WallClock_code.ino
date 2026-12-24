@@ -465,7 +465,7 @@ String buildPage() {
   // ── Header ─────────────────────────────────────────────
   p += F("<h1>&#x1F553; Wall Clock</h1>"
          "<p class='sub'>Join Wi-Fi &nbsp;<b>WallClock</b>&nbsp;"
-         "(pass: <b>clockwifi</b>)&nbsp; then open &nbsp;"
+         "(use your configured access-point password)&nbsp; then open &nbsp;"
          "<a href='http://192.168.4.1'>192.168.4.1</a>"
          " &nbsp;or&nbsp; "
          "<a href='http://wallclock.local'>wallclock.local</a></p>");
