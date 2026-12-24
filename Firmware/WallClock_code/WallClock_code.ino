@@ -3,7 +3,7 @@
  * ║       NeoPixel Smart Wall Clock  —  v2  (NTP Edition)           ║
  * ╠══════════════════════════════════════════════════════════════════╣
  * ║  All original features kept. New additions:                     ║
- * ║  ✦ AP mode  (SSID: WallClock  |  Pass: clockwifi)              ║
+ * ║  ✦ AP mode  (SSID: WallClock  |  password configured locally)              ║
  * ║  ✦ Web UI at 192.168.4.1 / wallclock.local                     ║
  * ║    • Color pickers for Morning / Noon / Evening / Night         ║
  * ║    • Min / Max brightness sliders                               ║
