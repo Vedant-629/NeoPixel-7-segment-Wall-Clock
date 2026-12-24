@@ -198,10 +198,10 @@ The enclosure mounts the LED strip in a 3D-printed frame designed in **Fusion 36
 ## 🔨 Assembly
 
 1. Print or fabricate the enclosure and segment dividers
-2. Cut and wire the NeoPixel strip per the segment map (see `docs/segment_wiring.pdf`)
+2. Cut and wire the NeoPixel strip per the segment map (see `circuit diagram/circuit_image.png`)
 3. Mount the DS3231 and ESP8266 on a perfboard or custom PCB
 4. Wire the LDR voltage divider to `A0`
-5. Flash the firmware via USB (`WallClock_WebConfig_NTP.ino`)
+5. Flash the firmware via USB (``Firmware/WallClock_code/WallClock_code.ino``)
 6. Power up, join the `WallClock` hotspot, and configure via the web UI
 7. Future updates can be pushed wirelessly via the OTA page
 
