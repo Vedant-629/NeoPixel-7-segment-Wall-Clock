@@ -31,12 +31,13 @@
 #include <DNSServer.h>
 #include <EEPROM.h>
 #include <time.h>       // SNTP / configTime() / time()
+#include "secrets.h"
 
 // ═══════════════════════════════════════════════════════════
 //  Pin & Segment Constants  (unchanged)
 // ═══════════════════════════════════════════════════════════
 #define LED_PIN       D5
-#define NUM_SEGMENTS  31
+#define NUM_SEGMENTS  30
 #define LEN_NORMAL     5
 #define LEN_COLON      1
 #define LDR_PIN       A0
@@ -45,7 +46,7 @@
 //  Access-Point Credentials
 // ═══════════════════════════════════════════════════════════
 const char* AP_SSID = "WallClock";
-const char* AP_PASS = "clockwifi";     // must be ≥ 8 chars
+const char* AP_PASS = CLOCK_AP_PASSWORD; // Set a unique password in local secrets.h
 
 // ═══════════════════════════════════════════════════════════
 //  EEPROM Layout
@@ -101,6 +102,18 @@ RTC_DS3231         rtc;
 Adafruit_NeoPixel* pStrip = nullptr;
 ESP8266WebServer   server(80);
 DNSServer          dnsServer;
+bool isAccessPointClient() {
+  const IPAddress remote = server.client().remoteIP();
+  const IPAddress ap = WiFi.softAPIP();
+  return remote[0] == ap[0] && remote[1] == ap[1] && remote[2] == ap[2];
+}
+
+bool requireAccessPointClient() {
+  if (isAccessPointClient()) return true;
+  server.send(403, "text/plain", "Administration is available only from the clock's protected access point.");
+  return false;
+}
+
 
 // ═══════════════════════════════════════════════════════════
 //  Segment Mapping  (unchanged from original)
@@ -110,7 +123,7 @@ const char* segmentName[NUM_SEGMENTS] = {
   "h","i","j","k","l","m","n",
   "o","p",
   "q","r","s","t","u","v","w",
-  "x","y","z","A","B","C","D","E"
+  "x","y","z","A","B","C","D"
 };
 const uint8_t digitSegments[4][7] = {
   { 0, 1, 2, 3, 4, 5, 6},
@@ -776,6 +789,7 @@ void handleNetStatus() {
 
 // POST /save  —  colors + brightness (unchanged behaviour)
 void handleSave() {
+  if (!requireAccessPointClient()) return;
   if (!server.hasArg("plain")) { server.send(400,"text/plain","No body"); return; }
   String body = server.arg("plain");
 
@@ -799,6 +813,7 @@ void handleSave() {
 
 // POST /wifi  —  save credentials + kick off non-blocking connection
 void handleWifi() {
+  if (!requireAccessPointClient()) return;
   if (!server.hasArg("plain")) { server.send(400,"text/plain","No body"); return; }
   String body = server.arg("plain");
 
@@ -827,6 +842,7 @@ void handleWifi() {
 
 // POST /ntpsync  —  trigger a manual NTP sync
 void handleNTPSync() {
+  if (!requireAccessPointClient()) return;
   if (!wifiConnected) {
     server.send(503, "application/json", "{\"ok\":false,\"msg\":\"Not connected to Wi-Fi\"}");
     return;
@@ -837,6 +853,7 @@ void handleNTPSync() {
 
 // POST /update (response after upload) — reboot after OTA
 void handleOTA() {
+  if (!requireAccessPointClient()) return;
   server.sendHeader("Connection", "close");
   server.send(200, "text/plain", Update.hasError() ? "FAIL" : "OK");
   delay(200);
@@ -845,6 +862,7 @@ void handleOTA() {
 
 // POST /update (upload data handler)
 void handleOTAUpload() {
+  if (!requireAccessPointClient()) return;
   HTTPUpload& upload = server.upload();
   if (upload.status == UPLOAD_FILE_START) {
     Serial.printf("[OTA] Start: %s\n", upload.filename.c_str());
