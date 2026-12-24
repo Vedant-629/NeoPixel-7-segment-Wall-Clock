@@ -1,0 +1,19 @@
+# Local device credentials
+Firmware/WallClock_code/secrets.h
+**/secrets.h
+
+# Arduino / PlatformIO build artifacts
+build/
+.pio/
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.d
+
+# IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
