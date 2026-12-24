@@ -63,7 +63,7 @@ Hosted directly on the ESP8266 at `http://192.168.4.1` or `http://wallclock.loca
 | 10kΩ resistor | 1 | LDR voltage divider |
 | 470Ω resistor | 1 | NeoPixel data line |
 | 1000µF capacitor | 1 | Power supply decoupling |
-| 5V power supply | 1 | LED + controller power (3A+ recommended) |
+| 5V power supply | 1 | Dedicated supply sized for measured LED peak current |
 
 ### Wiring
 
@@ -100,7 +100,7 @@ GND (shared)  →   NeoPixel GND
                     └─────────────────────────────┘
 ```
 
-**Dual Wi-Fi mode (`WIFI_AP_STA`):** The clock always broadcasts its own `WallClock` hotspot for configuration while simultaneously connecting to your home router for NTP.
+**Dual Wi-Fi mode (`WIFI_AP_STA`):** The clock always broadcasts its own `WallClock` hotspot for configuration; the access-point password is supplied locally through `secrets.h` and is not committed while simultaneously connecting to your home router for NTP.
 
 ---
 
@@ -129,7 +129,7 @@ Built into the ESP8266 Arduino core (no install needed):
 
 ### Segment Layout
 
-The 31 logical segments map to 142 physical LEDs:
+The 30 logical segments map to 142 physical LEDs:
 
 ```
  Digit 0    Digit 1   Colon   Digit 2    Digit 3
@@ -140,7 +140,7 @@ The 31 logical segments map to 142 physical LEDs:
   (35)       (35)    (2)      (35)       (35)
 ```
 
-Each digit uses the standard 7-segment pattern (`a`–`g`), with 5 NeoPixels per segment chained in a single addressable strip.
+Each digit uses the standard 7-segment pattern (`a`–`g`), with 5 NeoPixels per segment. The two colon dots each use one LED, giving 142 LEDs in total (4 × 7 × 5 + 2).
 
 ### Key Design Decisions
 
@@ -161,9 +161,13 @@ Each digit uses the standard 7-segment pattern (`a`–`g`), with 5 NeoPixels per
 
 **Wi-Fi & NTP** — Enter your home Wi-Fi SSID, password, and timezone. Hit **Connect & Sync**. The clock connects in the background; the status badge updates live every 3 seconds. Use **Sync Time Now** to force an immediate NTP update.
 
-**OTA Firmware Update** — In Arduino IDE, go to `Sketch → Export Compiled Binary`. Upload the `.bin` file from this page. A progress bar tracks the upload; the clock reboots automatically when done.
+**OTA Firmware Update** — In Arduino IDE, go to `Sketch → Export Compiled Binary`. Upload the `.bin` file from this page. Use the local access-point password configured in `secrets.h` when connecting to the clock. A progress bar tracks the upload; the clock reboots automatically when done.
 
 ---
+
+## Power Budget
+
+The LED supply must be sized for the actual strip load. A commonly used conservative WS2812B estimate is up to 60 mA per LED at full-white output; for 142 LEDs this is approximately 8.5 A at 5 V. The clock's firmware brightness limit and chosen display colours may reduce real consumption, but do not assume a 3 A supply is sufficient. Measure peak current on the assembled clock and size the 5 V supply, wiring, connectors, and power injection accordingly. Keep the LED supply ground common with the ESP8266 ground.
 
 ## ⚙️ Configuration Reference
 
@@ -218,6 +222,15 @@ The enclosure mounts the LED strip in a 3D-printed frame designed in **Fusion 36
 - [ ] WLED integration for advanced color palettes
 - [ ] Custom PCB to replace perfboard wiring
 - [ ] Brightness curve calibration per-room profile
+
+---
+
+## Security Notes
+
+- The access-point password is configured in a local `secrets.h` file and is not stored in this repository.
+- Administrative POST endpoints are restricted to clients on the clock's access-point subnet.
+- The device should be reflashed with the updated firmware and a unique password; changing repository files does not update an already deployed clock.
+- OTA is still a powerful administrative operation. Connect only trusted devices to the protected access point and do not expose the clock's web server to untrusted networks.
 
 ---
 
